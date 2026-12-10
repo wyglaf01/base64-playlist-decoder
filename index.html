@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base64 Playlist Decoder</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2e3a;
+      --text: #e6e9f0;
+      --muted: #8b92a5;
+      --accent: #6c8cff;
+      --accent-hover: #5a7aef;
+      --success: #3dd68c;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: var(--border); }
+    .output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      max-height: 300px;
+      overflow: auto;
+      min-height: 80px;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .link-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .link-item a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+      flex: 1;
+    }
+    .link-item a:hover { text-decoration: underline; }
+    .badge {
+      font-size: 0.7rem;
+      background: var(--border);
+      color: var(--muted);
+      padding: 0.15rem 0.5rem;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+    .status {
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      min-height: 1.2em;
+    }
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--danger); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 600px) {
+      .row { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Base64 Playlist Decoder</h1>
+    <p class="subtitle">Decode Base64-encoded posts, playlists, and media links. Everything runs locally in your browser.</p>
+
+    <div class="card">
+      <label for="input">Base64 Input</label>
+      <textarea id="input" placeholder="Paste Base64 string here... (handles whitespace, line breaks, URL-safe, and missing padding)"></textarea>
+      <div class="row">
+        <button id="decodeBtn">Decode</button>
+        <button class="secondary" id="clearBtn">Clear</button>
+        <button class="secondary" id="sampleBtn">Load Sample</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card">
+      <label>Decoded Text</label>
+      <div id="output" class="output empty">Decoded content will appear here.</div>
+      <div class="row">
+        <button class="secondary" id="copyBtn">Copy Text</button>
+        <button class="secondary" id="downloadTxtBtn">Download .txt</button>
+        <button class="secondary" id="downloadM3uBtn">Download .m3u</button>
+      </div>
+    </div>
+
+    <div class="card" id="linksCard" style="display:none">
+      <label>Detected Links / Playlist</label>
+      <div id="links" class="links"></div>
+    </div>
+
+    <footer>
+      Client-side only • No data leaves your browser • <a href="https://github.com/wyglaf01/base64-playlist-decoder" style="color:var(--accent)">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    const linksEl = document.getElementById('links');
+    const linksCard = document.getElementById('linksCard');
+    const status = document.getElementById('status');
+    const decodeBtn = document.getElementById('decodeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+    const downloadM3uBtn = document.getElementById('downloadM3uBtn');
+
+    function fixBase64(str) {
+      str = str.replace(/\s+/g, '');
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = str.length % 4;
+      if (pad) str += '='.repeat(4 - pad);
+      return str;
+    }
+
+    function decodeBase64(b64) {
+      try {
+        const fixed = fixBase64(b64);
+        const binary = atob(fixed);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      } catch (e) {
+        throw new Error('Invalid Base64');
+      }
+    }
+
+    function extractLinks(text) {
+      const urlRegex = /https?:\/\/[^\s<>"']+/gi;
+      const matches = text.match(urlRegex) || [];
+      return [...new Set(matches)];
+    }
+
+    function isPlaylist(text) {
+      const lower = text.toLowerCase();
+      return lower.includes('#extm3u') || lower.includes('#extinf') || lower.includes('.m3u');
+    }
+
+    function renderLinks(links, text) {
+      if (links.length === 0) {
+        linksCard.style.display = 'none';
+        return;
+      }
+      linksCard.style.display = 'block';
+      linksEl.innerHTML = '';
+      links.forEach(url => {
+        const div = document.createElement('div');
+        div.className = 'link-item';
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = url;
+        div.appendChild(a);
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        if (url.match(/\.(mp3|m4a|flac|wav|ogg)(\?|$)/i)) badge.textContent = 'Audio';
+        else if (url.match(/\.(mp4|mkv|webm|m3u8)(\?|$)/i)) badge.textContent = 'Video';
+        else if (url.includes('youtube.com/playlist') || url.includes('list=PL')) badge.textContent = 'YT Playlist';
+        else if (url.includes('spotify.com')) badge.textContent = 'Spotify';
+        else badge.textContent = 'Link';
+        div.appendChild(badge);
+        linksEl.appendChild(div);
+      });
+    }
+
+    function doDecode() {
+      const raw = input.value.trim();
+      if (!raw) {
+        status.textContent = 'Enter some Base64 first.';
+        status.className = 'status err';
+        return;
+      }
+      try {
+        const decoded = decodeBase64(raw);
+        output.textContent = decoded;
+        output.classList.remove('empty');
+        status.textContent = 'Decoded successfully.';
+        status.className = 'status ok';
+        const links = extractLinks(decoded);
+        renderLinks(links, decoded);
+      } catch (e) {
+        output.textContent = '';
+        output.classList.add('empty');
+        output.textContent = 'Failed to decode.';
+        status.textContent = e.message || 'Decode failed.';
+        status.className = 'status err';
+        linksCard.style.display = 'none';
+      }
+    }
+
+    decodeBtn.addEventListener('click', doDecode);
+    input.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') doDecode();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      output.textContent = 'Decoded content will appear here.';
+      output.classList.add('empty');
+      status.textContent = '';
+      linksCard.style.display = 'none';
+    });
+
+    sampleBtn.addEventListener('click', () => {
+      // Sample: a short list of links encoded
+      input.value = 'aHR0cHM6Ly93d3cueW91dHViZS5jb20vcGxheWxpc3Q/bGlzdD1QTG00TGtSZmpZVGQzUU5MWUZUbFN2ejVYeFc2eHd4YTZEbmV4dApoaHR0cHM6Ly9leGFtcGxlLmNvbS9hdWRpby5tcDMKaHR0cHM6Ly9vcGVuLnNwb3RpZnkuY29tL3RyYWNrL2V4YW1wbGU=';
+      doDecode();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = output.textContent;
+      if (!text || output.classList.contains('empty')) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied to clipboard.';
+        status.className = 'status ok';
+      } catch {
+        status.textContent = 'Copy failed.';
+        status.className = 'status err';
+      }
+    });
+
+    function download(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    downloadTxtBtn.addEventListener('click', () => {
+      const text = output.textContent;
+      if (!text || output.classList.contains('empty')) return;
+      download('decoded.txt', text);
+    });
+
+    downloadM3uBtn.addEventListener('click', () => {
+      const text = output.textContent;
+      if (!text || output.classList.contains('empty')) return;
+      const links = extractLinks(text);
+      if (links.length === 0) {
+        status.textContent = 'No links found to make a playlist.';
+        status.className = 'status err';
+        return;
+      }
+      let m3u = '#EXTM3U\n';
+      links.forEach(url => {
+        m3u += `#EXTINF:-1,${url.split('/').pop() || 'track'}\n${url}\n`;
+      });
+      download('playlist.m3u', m3u);
+    });
+
+    // Auto-decode on paste after a short delay
+    let timeout;
+    input.addEventListener('input', () => {
+      clearTimeout(timeout);
+      if (input.value.trim().length > 20) {
+        timeout = setTimeout(doDecode, 600);
+      }
+    });
+  </script>
+</body>
+</html>
