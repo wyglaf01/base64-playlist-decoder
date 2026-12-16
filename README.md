@@ -29,3 +29,15 @@ Enable GitHub Pages in the repo settings (Settings → Pages → Deploy from bra
 ## License
 
 MIT — free to use and modify.
+
+## WygVerify
+
+Standalone multi-line IPTV account checker.
+
+- Paste multiple lines (full URLs or `server user pass`)
+- Check Live runs the relay and builds a report
+- Only successful (Active) accounts are kept
+- Download or copy the report
+
+Live: https://wyglaf.com/wygverify/  
+Source: `wygverify.html`
