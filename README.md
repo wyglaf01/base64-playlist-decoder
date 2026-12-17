@@ -7,6 +7,7 @@ Everything runs entirely in your browser — no data is uploaded.
 ## Features
 
 - Decodes standard and URL-safe Base64
+- Encodes any text (UTF-8) to Base64, with an optional URL-safe mode
 - Handles whitespace, line breaks, and missing padding
 - Extracts all HTTP/HTTPS links from decoded content
 - Detects audio, video, YouTube playlists, and Spotify links
